@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { fileUrl } from "../../api/client";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { StepIndicator } from "../../components/layout/StepIndicator";
 import { GhostButton, PrimaryButton } from "../../components/ui/Button";
@@ -247,7 +248,7 @@ export default function InstallationPage() {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.25 }}
                     >
-                      <img src={photo.file_path} alt={s.label} />
+                      <img src={fileUrl(photo.file_path)} alt={s.label} />
                       <div className="tick icon-pop">
                         <i className="ti ti-check" />
                       </div>
@@ -306,7 +307,7 @@ export default function InstallationPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <img src={groupPhoto.file_path} alt="Staff group photo" />
+                  <img src={fileUrl(groupPhoto.file_path)} alt="Staff group photo" />
                   <div className="tick icon-pop">
                     <i className="ti ti-check" />
                   </div>

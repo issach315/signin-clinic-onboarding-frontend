@@ -37,3 +37,13 @@ api.interceptors.response.use(
 export function apiUrl(path) {
   return `${BASE_URL}${path}`;
 }
+
+// photo.file_path from the backend is a path only (e.g. "/api/v1/clinics/.../file"),
+// never a host — plain <img src> resolves relative paths against the current
+// page's origin, not axios's baseURL, so cross-origin deployments (frontend on
+// Vercel, backend on Railway) need the backend's origin prepended explicitly.
+const API_ORIGIN = /^https?:\/\//i.test(BASE_URL) ? new URL(BASE_URL).origin : "";
+
+export function fileUrl(path) {
+  return `${API_ORIGIN}${path}`;
+}
