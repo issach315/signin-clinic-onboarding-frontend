@@ -1,0 +1,468 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    padding: 24px 16px;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply max-w-[680px] mx-auto;
+  }
+
+  /* ---- header ---- */
+  .head {
+    @apply flex items-center gap-3 mb-1.5;
+  }
+  .logo {
+    @apply w-[38px] h-[38px] rounded-[9px] bg-navy text-white flex items-center justify-center font-bold text-[13px] tracking-wide;
+  }
+  .h1 {
+    @apply text-[22px] font-bold leading-tight;
+  }
+  .sub {
+    @apply text-sm text-ink-2 ml-[50px] mb-1.5;
+  }
+
+  /* ---- step bar ---- */
+  .steps {
+    @apply flex gap-1.5 my-4;
+  }
+  .sbar {
+    @apply flex-1 h-1 rounded-full bg-border transition-colors duration-500 ease-out;
+  }
+  .sbar.on {
+    @apply bg-blue;
+  }
+
+  /* ---- success icon pop (go-live / invoiced cards) ---- */
+  @keyframes pop-in {
+    0% {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .icon-pop {
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes ring-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(63, 163, 77, 0.35);
+    }
+    100% {
+      box-shadow: 0 0 0 14px rgba(63, 163, 77, 0);
+    }
+  }
+  .ring-pulse {
+    border-radius: 9999px;
+    animation: ring-pulse 1s ease-out 0.15s both;
+  }
+
+  /* ---- card ---- */
+  .card {
+    @apply bg-surface border border-border rounded-card p-[22px] mb-3.5;
+  }
+  .ctitle {
+    @apply text-xs font-bold text-ink-3 tracking-wider uppercase mb-4 flex items-center gap-1.5;
+  }
+
+  /* ---- fields ---- */
+  .field {
+    @apply mb-[18px];
+  }
+  .field:last-child {
+    @apply mb-0;
+  }
+  .label {
+    @apply block text-[13px] font-semibold mb-1.5;
+  }
+  .req {
+    @apply text-red;
+  }
+  .hint {
+    @apply text-xs text-ink-3 mt-1.5 leading-relaxed;
+  }
+  .input,
+  .select {
+    @apply w-full h-11 px-3.5 text-[15px] text-ink bg-surface border border-border rounded-[9px] outline-none;
+  }
+  .input:focus,
+  .select:focus {
+    @apply border-blue;
+    box-shadow: 0 0 0 3px rgba(46, 116, 181, 0.14);
+  }
+  .input.bad {
+    @apply border-red;
+  }
+  .err {
+    @apply text-xs text-red mt-1.5 hidden;
+  }
+  .err.show {
+    @apply block;
+  }
+
+  /* ---- search / autocomplete ---- */
+  .search {
+    @apply relative;
+  }
+  .search-icon {
+    @apply absolute left-3.5 top-3.5 text-ink-3 text-[17px];
+  }
+  .search .input {
+    @apply pl-[38px];
+  }
+  .ac {
+    /* Above Leaflet's own panes/controls (max z-index 1000, see
+       leaflet.css and LocationMap.jsx's z-[1000] overlay buttons) so the
+       suggestion list isn't painted underneath the map below it. */
+    @apply absolute left-0 right-0 bg-surface border border-border rounded-[10px] shadow-dropdown z-[1100] overflow-hidden hidden;
+    top: 48px;
+  }
+  .ac.show {
+    @apply block;
+  }
+  .ac-item {
+    @apply px-3.5 py-[11px] cursor-pointer text-sm border-b border-surface-1 last:border-b-0 hover:bg-surface-1;
+  }
+  .ac-name {
+    @apply font-semibold;
+  }
+  .ac-addr {
+    @apply text-xs text-ink-3 mt-0.5;
+  }
+
+  .map-box {
+    @apply h-[230px] rounded-[10px] border border-border bg-surface-1 flex items-center justify-center text-ink-3 text-[13px] text-center p-4 mt-2.5 overflow-hidden;
+  }
+  .picked {
+    @apply bg-teal/[.08] border border-teal/30 rounded-[9px] p-3 mt-2.5 hidden gap-2.5;
+  }
+  .picked.show {
+    @apply flex;
+  }
+  .coords {
+    @apply text-[11px] text-ink-3 font-mono mt-1;
+  }
+
+  .row {
+    @apply grid grid-cols-2 gap-3.5 max-[560px]:grid-cols-1;
+  }
+
+  /* ---- stepper ---- */
+  .stepper {
+    @apply flex items-center gap-2.5;
+  }
+  .stepper-btn {
+    @apply w-11 h-11 rounded-[9px] border border-border bg-surface text-ink-2 text-lg cursor-pointer flex-shrink-0 hover:bg-surface-1 hover:text-navy hover:border-blue;
+  }
+  .stepper .input {
+    @apply text-center font-bold text-[17px];
+  }
+
+  .split {
+    @apply mt-3.5 pt-4 border-t border-dashed border-border;
+  }
+  .srow {
+    @apply grid gap-2.5 items-center mb-2.5;
+    grid-template-columns: 1fr 96px;
+  }
+  .srow-input {
+    @apply h-[38px] text-sm text-center;
+  }
+  .tally {
+    @apply flex justify-between items-center mt-3 px-3.5 py-[11px] rounded-[9px] bg-surface-1 text-[13px];
+  }
+  .tally.bad {
+    @apply bg-red/[.09] text-red;
+  }
+  .tally.ok {
+    @apply bg-green/10 text-green;
+  }
+
+  /* ---- chips ---- */
+  .chips {
+    @apply flex flex-wrap gap-2;
+  }
+  .chip {
+    @apply px-3.5 py-[9px] border border-border rounded-full bg-surface text-[13px] font-semibold cursor-pointer select-none hover:border-blue;
+  }
+  .chip.on {
+    @apply bg-navy border-navy text-white;
+  }
+
+  /* ---- estimate / summary panel ---- */
+  .est {
+    @apply bg-navy rounded-card px-[22px] py-5 text-white mb-3.5 transition-all duration-500 ease-out;
+  }
+  .est h3 {
+    @apply text-xs font-bold tracking-wider uppercase text-[#93b4dd] mb-3;
+  }
+  .eline {
+    @apply flex justify-between text-sm py-[7px];
+  }
+  .eline span:last-child {
+    @apply font-bold;
+  }
+  .etot {
+    @apply border-t border-white/[.18] mt-2 pt-3;
+  }
+  .etot span {
+    @apply text-[17px] font-bold;
+  }
+  .est.locked {
+    @apply opacity-50;
+  }
+
+  /* ---- actions ---- */
+  .actions {
+    @apply flex gap-2.5 items-center;
+  }
+  .btn-primary {
+    @apply flex-1 h-[50px] border-0 rounded-[10px] bg-teal text-white font-bold text-base cursor-pointer transition-all duration-150 hover:bg-[#188376] active:scale-[0.97] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+  .btn-ghost {
+    @apply h-[50px] px-[18px] border border-border rounded-[10px] bg-surface text-ink-2 text-sm font-semibold cursor-pointer transition-all duration-150 hover:bg-surface-1 active:scale-[0.97];
+  }
+  .foot {
+    @apply text-center text-[11px] text-ink-3 mt-4 leading-loose;
+  }
+
+  /* ---- URL card (go-live) ---- */
+  .urlcard {
+    @apply bg-navy rounded-card px-[22px] py-5 text-white mb-3.5;
+  }
+  .urlbox {
+    @apply flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-[9px] px-3.5 py-3;
+  }
+  .urlbox-text {
+    @apply flex-1 font-mono text-[15px] font-bold overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .urlbox-btn {
+    @apply w-[34px] h-[34px] border-0 rounded-[7px] bg-white/[.14] text-white text-[15px] cursor-pointer flex-shrink-0 hover:bg-white/25;
+  }
+  .urlhint {
+    @apply text-xs text-[#93b4dd] mt-2 leading-relaxed;
+  }
+  .urlrow {
+    @apply grid grid-cols-3 gap-2.5 mt-4 pt-3.5 border-t border-white/[.16];
+  }
+  .ul-label {
+    @apply text-[10px] text-[#7fa3d1] uppercase tracking-wider font-bold;
+  }
+  .uv {
+    @apply text-[13px] font-bold font-mono mt-1;
+  }
+
+  /* ---- roster table ---- */
+  .tblwrap {
+    @apply overflow-x-auto -mx-1;
+  }
+  .tbl {
+    @apply w-full border-collapse;
+    min-width: 660px;
+  }
+  .tbl th {
+    @apply text-[11px] font-bold text-ink-3 uppercase tracking-wide text-left pb-[9px] border-b border-border px-1.5;
+  }
+  .tbl td {
+    @apply py-1.5 px-1.5 border-b border-surface-1 align-middle;
+  }
+  .tbl td .input,
+  .tbl td .select {
+    @apply h-[38px] text-[13px] px-2.5 rounded-[7px];
+  }
+  .rid {
+    @apply font-mono text-xs font-bold text-navy bg-surface-1 border border-border rounded-md px-2 py-[7px] text-center whitespace-nowrap;
+  }
+  .tog {
+    @apply w-full h-[34px] border border-border rounded-[7px] bg-surface text-[11px] font-bold text-ink-3 cursor-pointer flex items-center justify-center gap-1;
+  }
+  .tog.on {
+    @apply bg-green/10 border-green/40 text-green;
+  }
+  .del-btn {
+    @apply w-[30px] h-[30px] border-0 rounded-md bg-transparent text-ink-3 text-[15px] cursor-pointer hover:bg-red/10 hover:text-red;
+  }
+  .tblfoot {
+    @apply flex gap-2 flex-wrap mt-3.5;
+  }
+  .empty-row {
+    @apply text-center py-6 px-3 text-ink-3 text-[13px];
+  }
+
+  /* ---- processing pipeline ---- */
+  .tasks {
+    @apply flex flex-col gap-0.5;
+  }
+  .task {
+    @apply flex items-center gap-3 py-3 px-1 text-sm border-b border-surface-1 last:border-b-0 opacity-40 transition-opacity duration-300;
+  }
+  .task.run,
+  .task.ok,
+  .task.err {
+    @apply opacity-100;
+  }
+  .tico {
+    @apply w-[26px] h-[26px] rounded-full flex-shrink-0 flex items-center justify-center text-sm bg-surface-1 text-ink-3;
+  }
+  .task.run .tico {
+    @apply bg-blue/10 text-blue;
+  }
+  .task.ok .tico {
+    @apply bg-green/10 text-green;
+  }
+  .task.err .tico {
+    @apply bg-red/10 text-red;
+  }
+  .task.run .tico i {
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .tname {
+    @apply font-semibold;
+  }
+  .task.run .tname {
+    @apply text-blue;
+  }
+  .task.err .tname {
+    @apply text-red;
+  }
+  .tdet {
+    @apply text-xs text-ink-3 mt-0.5 min-h-[15px];
+  }
+  .pbar {
+    @apply h-1.5 bg-surface-1 rounded-full overflow-hidden mt-[18px];
+  }
+  .pfill {
+    @apply h-full bg-teal rounded-full transition-[width] duration-500 ease-out;
+  }
+  .pnote {
+    @apply text-xs text-ink-3 mt-2.5 text-center;
+  }
+
+  /* ---- installation checklist ---- */
+  .ck {
+    @apply flex gap-3 py-3.5 px-1 border-b border-surface-1 last:border-b-0 items-start transition-colors duration-200 rounded-[8px];
+  }
+  .ck:hover {
+    @apply bg-surface-1/60;
+  }
+  .ckbox {
+    @apply w-6 h-6 rounded-md border-2 border-border bg-surface flex-shrink-0 cursor-pointer flex items-center justify-center text-sm text-transparent mt-0.5 transition-all duration-200 active:scale-90;
+  }
+  .ck.on .ckbox {
+    @apply bg-green border-green text-white scale-105;
+  }
+  .ckbox i {
+    @apply inline-block scale-0 transition-transform duration-200 ease-out;
+  }
+  .ck.on .ckbox i {
+    @apply scale-100;
+  }
+  .ckicon {
+    @apply mr-1.5 text-ink-3 transition-colors duration-200;
+  }
+  .ck.on .ckicon {
+    @apply text-green;
+  }
+  .ckmain {
+    @apply flex-1 cursor-pointer;
+  }
+  .ckname {
+    @apply text-sm font-semibold leading-relaxed transition-colors duration-200;
+  }
+  .ck.on .ckname {
+    @apply text-ink-3 line-through;
+  }
+  .ckdet {
+    @apply text-xs text-ink-3 mt-1 leading-relaxed;
+  }
+  .ckqty {
+    @apply text-[11px] font-bold text-blue bg-blue/10 px-2 py-1 rounded-[5px] whitespace-nowrap mt-0.5 transition-opacity duration-200;
+  }
+  .ck.on .ckqty {
+    @apply opacity-50;
+  }
+
+  /* ---- setup progress (go-live loading screen) ---- */
+  .setup-step {
+    @apply flex items-center gap-3 py-3 px-1 border-b border-surface-1 last:border-b-0;
+  }
+  .setup-dot {
+    @apply w-2.5 h-2.5 rounded-full bg-surface-1 border-2 border-border flex-shrink-0 transition-colors duration-200;
+  }
+  .setup-dot.done {
+    @apply bg-green border-green;
+  }
+  .setup-dot.active {
+    @apply bg-blue border-blue;
+    animation: setup-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes setup-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(46, 116, 181, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(46, 116, 181, 0); }
+  }
+  .setup-label {
+    @apply text-sm font-semibold text-ink-3 transition-colors duration-200;
+  }
+  .setup-label.done {
+    @apply text-ink;
+  }
+  .setup-label.active {
+    @apply text-blue;
+  }
+
+  /* ---- photo shots ---- */
+  .shots {
+    @apply grid grid-cols-3 gap-2.5 max-[560px]:grid-cols-1;
+  }
+  .shot {
+    @apply border-[1.5px] border-dashed border-border rounded-[10px] cursor-pointer flex flex-col items-center justify-center gap-1.5 text-ink-3 text-center p-2.5 overflow-hidden relative bg-surface-1 transition-all duration-200 hover:border-blue hover:text-blue hover:scale-[1.02] active:scale-[0.98];
+    aspect-ratio: 4/3;
+  }
+  .shot.has {
+    @apply border-solid border-green;
+  }
+  .shot img {
+    @apply absolute inset-0 w-full h-full object-cover;
+  }
+  .shot .tick {
+    @apply absolute top-1.5 right-1.5 w-[22px] h-[22px] rounded-full bg-green text-white flex items-center justify-center text-xs z-[2];
+  }
+  .shot .rm {
+    @apply absolute bottom-1.5 right-1.5 bg-navy/[.78] text-white border-0 rounded-[5px] text-[10px] font-bold px-2 py-1 cursor-pointer z-[2];
+  }
+
+  /* ---- done / success ---- */
+  .done-icon {
+    @apply text-[52px] text-green;
+  }
+  .code-box {
+    @apply inline-block mt-4 px-5 py-[11px] bg-surface-1 border border-dashed border-border rounded-[9px] font-mono text-[17px] font-bold text-navy tracking-wider;
+  }
+}

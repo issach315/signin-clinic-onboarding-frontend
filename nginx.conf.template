@@ -1,0 +1,36 @@
+server {
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # API calls stay same-origin with the SPA — nginx proxies them to the
+    # backend, unchanged path-for-path. This is what makes the httpOnly
+    # session cookie (set by the backend during the Google OAuth callback)
+    # apply to the origin the browser actually talks to. See
+    # google_redirect_uri's docstring in backend/app/config/settings.py.
+    location /api/ {
+        proxy_pass ${BACKEND_INTERNAL_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cookie_path / /;
+    }
+
+    # SPA fallback — client-side routing (react-router) owns everything else.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location = /healthz {
+        return 200 "ok";
+        add_header Content-Type text/plain;
+    }
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    add_header X-Content-Type-Options nosniff;
+    add_header X-Frame-Options DENY;
+}
