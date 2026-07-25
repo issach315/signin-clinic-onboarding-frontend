@@ -104,6 +104,15 @@ export default function StaffLoginsPage() {
     updateStaffRow({ clinicId, staffId, payload: { [field]: value } });
   };
 
+  const handleGoLive = () => {
+    const hasNamedStaff = roster.some((s) => s.name && s.name.trim());
+    if (!hasNamedStaff) {
+      toast.error("Please add at least one staff member.");
+      return;
+    }
+    setGoLivePromise(goLiveClinic(clinicId).unwrap());
+  };
+
   return (
     <div>
       <PageHeader
@@ -318,10 +327,7 @@ export default function StaffLoginsPage() {
         <GhostButton type="button" onClick={() => navigate("/onboarding/new")}>
           Back
         </GhostButton>
-        <PrimaryButton
-          type="button"
-          onClick={() => setGoLivePromise(goLiveClinic(clinicId).unwrap())}
-        >
+        <PrimaryButton type="button" onClick={handleGoLive}>
           Create logins and go live
         </PrimaryButton>
       </div>
