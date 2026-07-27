@@ -54,7 +54,7 @@
  * @property {string} id
  * @property {string} email
  * @property {string} full_name
- * @property {"super_admin"|"admin"|"clinic_admin"|"staff"} role
+ * @property {"super_admin"|"admin"|"clinic_admin"|"staff"|"sales_intern"|"sales_representative"} role
  * @property {boolean} is_active
  * @property {string|null} clinic_id
  */

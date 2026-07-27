@@ -10,8 +10,8 @@ export default function Forbidden() {
           Your account doesn&apos;t have access to this page. Contact your administrator if you
           think this is a mistake.
         </p>
-        <Link to="/onboarding/new" className="btn-primary inline-block mt-5 no-underline">
-          Back to onboarding
+        <Link to="/login" className="btn-primary inline-block mt-5 no-underline">
+          Back to login
         </Link>
       </div>
     </div>

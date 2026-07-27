@@ -41,7 +41,9 @@ export default function DashboardPage() {
     refetch,
   } = useListClinicsQuery({ page, page_size: 10, q: debouncedQ || undefined });
 
-  const canCreate = hasRole("super_admin", "admin");
+  const isAdmin = hasRole("super_admin", "admin");
+  const isSales = hasRole("sales_intern", "sales_representative");
+  const canCreate = isAdmin || isSales;
 
   return (
     <div>
@@ -59,7 +61,7 @@ export default function DashboardPage() {
       <div className="card">
         <div className="ctitle justify-between">
           <span>
-            <i className="ti ti-building-hospital" /> Clinics
+            <i className="ti ti-building-hospital" /> {isSales ? "Clinics you onboarded" : "Clinics"}
           </span>
           {canCreate && (
             <Link
@@ -84,7 +86,7 @@ export default function DashboardPage() {
                   <th style={{ width: 110 }}>Short code</th>
                   <th style={{ width: 110 }}>Stage</th>
                   <th style={{ width: 90 }}>Staff</th>
-                  <th style={{ width: 90 }} />
+                  <th style={{ width: 150 }} />
                 </tr>
               </thead>
               <tbody>
@@ -107,12 +109,22 @@ export default function DashboardPage() {
                     </td>
                     <td>{c.staff_total}</td>
                     <td>
-                      <Link
-                        to={STAGE_NEXT_STEP[c.stage]?.(c.id) || `/onboarding/${c.id}/staff`}
-                        className="text-blue text-xs font-semibold hover:underline"
-                      >
-                        Open →
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          to={STAGE_NEXT_STEP[c.stage]?.(c.id) || `/onboarding/${c.id}/staff`}
+                          className="text-blue text-xs font-semibold hover:underline"
+                        >
+                          Open →
+                        </Link>
+                        {isAdmin && (
+                          <Link
+                            to={`/admin/clinics/${c.id}/staff`}
+                            className="text-ink-3 text-xs font-semibold hover:underline"
+                          >
+                            View staff
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

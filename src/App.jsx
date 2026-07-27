@@ -18,6 +18,7 @@ const ClinicDetailsPage = lazy(() => import("./pages/onboarding/ClinicDetailsPag
 const StaffLoginsPage = lazy(() => import("./pages/onboarding/StaffLoginsPage"));
 const GoLivePage = lazy(() => import("./pages/onboarding/GoLivePage"));
 const InstallationPage = lazy(() => import("./pages/onboarding/InstallationPage"));
+const AdminClinicStaffPage = lazy(() => import("./pages/admin/AdminClinicStaffPage"));
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={["super_admin", "admin"]} />}>
           <Route element={<OnboardingLayout />}>
             <Route path="/admin/users" element={<UsersPage />} />
+            <Route path="/admin/clinics/:clinicId/staff" element={<AdminClinicStaffPage />} />
           </Route>
         </Route>
 

@@ -12,6 +12,11 @@ export default function Login() {
     return <Navigate to={location.state?.from?.pathname || "/onboarding/new"} replace />;
   }
 
+  const ERROR_MESSAGES = {
+    not_provisioned: "This Google account hasn't been granted access yet. Ask an admin or super admin to add you first.",
+    account_deactivated: "This account has been deactivated. Contact your administrator.",
+  };
+
   const handleSignIn = async () => {
     setError(null);
     try {
@@ -19,7 +24,7 @@ export default function Login() {
     } catch (err) {
       // Popup closed by the user isn't a real error — everything else is.
       if (err?.code !== "auth/popup-closed-by-user" && err?.code !== "auth/cancelled-popup-request") {
-        setError(err.message || "Sign-in didn't go through. Please try again.");
+        setError(ERROR_MESSAGES[err?.errorCode] || err.message || "Sign-in didn't go through. Please try again.");
       }
     }
   };
