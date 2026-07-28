@@ -146,25 +146,15 @@ User roles come from the backend `User.role` field and are carried in the user's
 
 The frontend does not compute or store its own separate copy of the user's role.
 
-### `super_admin`
-
-The `super_admin` role has full access to:
-
-* All clinics
-* User management
-* The complete onboarding flow
-
----
-
 ### `admin`
 
-The `admin` role has the same UI access as `super_admin`.
+`admin` is the sole top-level role. It has full access to:
 
-The main restriction is:
+* All clinics
+* User management, including deactivating users
+* The complete onboarding flow
 
-* Cannot deactivate users
-
-This restriction is enforced server-side by the backend.
+Signs in via its own distinct login page at `/login/admin` (`/login/superadmin` is a vanity URL alias — same page, not a separate role), separate from the default `/login` page used by every other role. Lands on `/dashboard/admin` / `/dashboard/superadmin`.
 
 ---
 
@@ -240,12 +230,7 @@ Internal user management allows authorized users to:
 * Edit users
 * Deactivate users
 
-User management is available to:
-
-* `super_admin`
-* `admin`
-
-However, user deactivation is enforced by the backend and is allowed only for `super_admin`.
+User management, including deactivation, is available to `admin` only. This is enforced server-side by the backend.
 
 ---
 
@@ -396,20 +381,6 @@ flows/onboarding-flow.md
 **Purpose:**
 
 Documents the four-step clinic onboarding wizard.
-
----
-
-## Super Admin Flow
-
-**File:**
-
-```text
-flows/superadmin-flow.md
-```
-
-**Purpose:**
-
-Documents what a `super_admin` can do in the application.
 
 ---
 

@@ -2,10 +2,13 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 import { PrimaryButton } from "../../components/ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 import { formatInr } from "../../utils/format";
 
 export default function InvoicedCard({ clinic, invoice }) {
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
+  const isSales = hasRole("sales_intern", "sales_representative");
 
   return (
     <motion.div
@@ -37,9 +40,9 @@ export default function InvoicedCard({ clinic, invoice }) {
       <PrimaryButton
         type="button"
         className="!flex-none mt-6 px-8"
-        onClick={() => navigate("/dashboard")}
+        onClick={() => navigate(isSales ? "/onboarding/new" : "/dashboard")}
       >
-        Back to home
+        {isSales ? "Onboard next clinic" : "Back to home"}
       </PrimaryButton>
     </motion.div>
   );

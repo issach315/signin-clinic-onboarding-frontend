@@ -12,13 +12,15 @@ export const authApi = baseApi.injectEndpoints({
 
     /** Runs the Google sign-in popup entirely client-side via Firebase, then
      * hands the resulting ID token to the backend, which verifies it and
-     * issues our own httpOnly session cookie. */
+     * issues our own httpOnly session cookie. `portal` ("common" or
+     * "admin", which login page was used) is enforced server-side against
+     * the account's actual role — see AuthService.authenticate. */
     firebaseLogin: build.mutation({
-      async queryFn(_arg, _queryApi, _extraOptions, baseQuery) {
+      async queryFn(portal = "common", _queryApi, _extraOptions, baseQuery) {
         try {
           const credential = await signInWithPopup(firebaseAuth, googleProvider);
           const idToken = await credential.user.getIdToken();
-          return baseQuery({ url: "/auth/firebase/login", method: "post", data: { id_token: idToken } });
+          return baseQuery({ url: "/auth/firebase/login", method: "post", data: { id_token: idToken, portal } });
         } catch (err) {
           return { error: { message: err.message, code: err.code } };
         }

@@ -10,7 +10,7 @@ export function useAuth() {
   const [loginTrigger, { isLoading: isLoggingIn, error: loginError }] = useFirebaseLoginMutation();
   const [logoutTrigger] = useLogoutMutation();
 
-  const login = useCallback(() => loginTrigger().unwrap(), [loginTrigger]);
+  const login = useCallback((portal = "common") => loginTrigger(portal).unwrap(), [loginTrigger]);
   const logout = useCallback(() => logoutTrigger().unwrap(), [logoutTrigger]);
 
   return useMemo(

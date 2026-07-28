@@ -7,6 +7,7 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { StepIndicator } from "../../components/layout/StepIndicator";
 import LocationMap from "../../components/map/LocationMap";
 import { GhostButton, PrimaryButton } from "../../components/ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useToast } from "../../hooks/useToast";
 import { reverseGeocode } from "../../services/geocodingService";
@@ -50,9 +51,28 @@ const ROLE_ROWS = [
   { key: "support", label: "Housekeeping / security" },
 ];
 
+const DEFAULT_VALUES = {
+  name: "",
+  short_code: "",
+  facility_type: "multispeciality_clinic",
+  location: {
+    place_name: "",
+    address: "",
+    latitude: 0,
+    longitude: 0,
+    geofence_radius_m: 100,
+  },
+  staff_total: 0,
+  shifts_per_day: 1,
+  roles: { doctors: 0, nurses: 0, admin: 0, support: 0 },
+  contact: { name: "", role: "Owner / MD", phone: "", email: "" },
+};
+
 export default function ClinicDetailsPage() {
   const navigate = useNavigate();
   const toast = useToast();
+  const { user, hasRole, logout } = useAuth();
+  const isSales = hasRole("sales_intern", "sales_representative");
   const [codeTouched, setCodeTouched] = useState(false);
   const [locationQuery, setLocationQuery] = useState("");
   const [showAc, setShowAc] = useState(false);
@@ -70,22 +90,7 @@ export default function ClinicDetailsPage() {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(clinicDetailsSchema),
-    defaultValues: {
-      name: "",
-      short_code: "",
-      facility_type: "multispeciality_clinic",
-      location: {
-        place_name: "",
-        address: "",
-        latitude: 0,
-        longitude: 0,
-        geofence_radius_m: 100,
-      },
-      staff_total: 0,
-      shifts_per_day: 1,
-      roles: { doctors: 0, nurses: 0, admin: 0, support: 0 },
-      contact: { name: "", role: "Owner / MD", phone: "", email: "" },
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
   const name = watch("name");
@@ -239,6 +244,14 @@ export default function ClinicDetailsPage() {
 
   return (
     <div>
+      {isSales && (
+        <div className="flex items-center justify-end gap-3 mb-3.5">
+          <span className="text-xs text-ink-3">{user?.full_name}</span>
+          <button type="button" className="btn-ghost !h-9 !text-xs" onClick={logout}>
+            Sign out
+          </button>
+        </div>
+      )}
       <PageHeader
         title="Clinic onboarding"
         subtitle="Four steps: clinic details, staff logins, go live, installation. Takes about two minutes to here."

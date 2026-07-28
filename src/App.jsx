@@ -10,6 +10,7 @@ import { ProtectedRoute } from "./routes/ProtectedRoute";
 // framer-motion/each page's own query code no longer sit in the initial
 // bundle — Vite emits a separate chunk per lazy import.
 const Login = lazy(() => import("./pages/Login"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const UsersPage = lazy(() => import("./pages/UsersPage"));
 const Forbidden = lazy(() => import("./pages/Forbidden"));
@@ -18,13 +19,20 @@ const ClinicDetailsPage = lazy(() => import("./pages/onboarding/ClinicDetailsPag
 const StaffLoginsPage = lazy(() => import("./pages/onboarding/StaffLoginsPage"));
 const GoLivePage = lazy(() => import("./pages/onboarding/GoLivePage"));
 const InstallationPage = lazy(() => import("./pages/onboarding/InstallationPage"));
+const AdminClinicStaffPage = lazy(() => import("./pages/admin/AdminClinicStaffPage"));
 
 export default function App() {
   return (
     <Suspense fallback={<FullPageLoader />}>
       <Routes>
         <Route element={<AuthLayout />}>
+          {/* Default login — staff, clinic_admin, sales_intern, and
+              sales_representative all sign in here. */}
           <Route path="/login" element={<Login />} />
+          {/* Admin has its own distinct login page — /login/superadmin is a
+              vanity alias for it, not a separate role. */}
+          <Route path="/login/admin" element={<AdminLogin />} />
+          <Route path="/login/superadmin" element={<AdminLogin />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>
@@ -39,9 +47,14 @@ export default function App() {
           </Route>
         </Route>
 
-        <Route element={<ProtectedRoute roles={["super_admin", "admin"]} />}>
+        <Route element={<ProtectedRoute roles={["admin"]} />}>
           <Route element={<OnboardingLayout />}>
+            {/* /dashboard/superadmin is a vanity alias for /dashboard/admin —
+                admin is the only top-level role, both render DashboardPage. */}
+            <Route path="/dashboard/admin" element={<DashboardPage />} />
+            <Route path="/dashboard/superadmin" element={<DashboardPage />} />
             <Route path="/admin/users" element={<UsersPage />} />
+            <Route path="/admin/clinics/:clinicId/staff" element={<AdminClinicStaffPage />} />
           </Route>
         </Route>
 
