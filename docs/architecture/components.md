@@ -21,7 +21,10 @@ Provides the layout for authentication pages.
 
 **Contains:**
 
-- `Login`
+- `Login` (default sign-in, at `/login` — staff/clinic_admin/sales roles)
+- `AdminLogin` (admin-only sign-in, at `/login/admin` and the `/login/superadmin` alias)
+
+Both share sign-in logic/markup via `components/auth/LoginForm`, differing only in copy/branding.
 
 ### `ProtectedRoute`
 
@@ -35,7 +38,6 @@ Protects routes that require authentication and role-based access.
 
 **Example roles:**
 
-- `super_admin`
 - `admin`
 
 ### `OnboardingLayout`
@@ -71,7 +73,6 @@ Provides user management and provisioning functionality.
 
 **Access:**
 
-- `super_admin`
 - `admin`
 
 ### `Forbidden`
@@ -355,9 +356,9 @@ The upload functionality is currently specific to `InstallationPage`.
 
 ## Authentication
 
-### `Login`
+### `Login` / `AdminLogin`
 
-Provides the Google Sign-In interface.
+Provide the Google Sign-In interface — `Login` for staff/clinic_admin/sales roles at `/login`, `AdminLogin` for admin at `/login/admin` (and the `/login/superadmin` alias). Both wrap the shared `LoginForm` component, which owns the actual sign-in logic; only heading/copy/badge differ.
 
 **Used by:**
 
@@ -394,7 +395,6 @@ Role-based behavior determines:
 
 For example, the Users page is restricted to:
 
-- `super_admin`
 - `admin`
 
 This approach allows the application to reuse common components while controlling access through authentication and authorization.

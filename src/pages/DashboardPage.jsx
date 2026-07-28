@@ -41,7 +41,7 @@ export default function DashboardPage() {
     refetch,
   } = useListClinicsQuery({ page, page_size: 10, q: debouncedQ || undefined });
 
-  const isAdmin = hasRole("super_admin", "admin");
+  const isAdmin = hasRole("admin");
   const isSales = hasRole("sales_intern", "sales_representative");
   const canCreate = isAdmin || isSales;
 

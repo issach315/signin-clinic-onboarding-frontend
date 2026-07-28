@@ -82,7 +82,7 @@ when the requested clinic does not belong to the user's `clinic_id`.
 The route is protected by:
 
 ```jsx id="fl5v4w"
-ProtectedRoute roles={["super_admin", "admin"]}
+ProtectedRoute roles={["admin"]}
 ```
 
 Since `clinic_admin` is not included in the allowed roles, the user is redirected to:
@@ -258,7 +258,7 @@ The key behavior is:
 - The **New clinic** link is hidden.
 - Creating a new clinic is not gated at the API level and is restricted only by the lack of a UI entry point.
 - `clinic_admin` cannot access `/admin/users`.
-- Access to `/admin/users` is restricted by `ProtectedRoute roles={["super_admin", "admin"]}`.
+- Access to `/admin/users` is restricted by `ProtectedRoute roles={["admin"]}`.
 - Unauthorized access to `/admin/users` redirects the user to `/forbidden`.
 - The frontend uses the same `DashboardPage` and onboarding wizard components for all roles.
 - Clinic-level access control is enforced by the backend through `require_clinic_access` and `require_clinic_operator`.

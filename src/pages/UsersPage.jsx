@@ -16,7 +16,7 @@ import {
   useUpdateUserMutation,
 } from "../store/apis/usersApi";
 
-const ROLES = ["super_admin", "admin", "clinic_admin", "staff", "sales_intern", "sales_representative"];
+const ROLES = ["admin", "clinic_admin", "staff", "sales_intern", "sales_representative"];
 
 const provisionSchema = z.object({
   email: z.string().email("Enter a valid email"),

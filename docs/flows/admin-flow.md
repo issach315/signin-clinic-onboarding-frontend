@@ -2,18 +2,7 @@
 
 ## 1. Overview
 
-The `admin` role has the same UI reach as `super_admin`.
-
-This means the admin has:
-
-- Full visibility across all clinics
-- Access to user management
-
-There is one exception enforced server-side:
-
-> Only `super_admin` may deactivate a user.
-
-The frontend does not restrict the deactivate button for admins. The backend is responsible for enforcing this permission.
+`admin` is the sole top-level role in the application — there is no separate super-admin tier. Admin has full visibility across all clinics, full access to user management, and can deactivate users.
 
 ---
 
@@ -23,7 +12,7 @@ The frontend does not restrict the deactivate button for admins. The backend is 
 
 **Access:** Yes
 
-The admin can view all clinics across the application.
+The admin can view all clinics across the application, at `/dashboard/admin` (also reachable at the vanity alias `/dashboard/superadmin`).
 
 ### Create New Clinic
 
@@ -51,17 +40,9 @@ The admin can access user management functionality.
 
 ### Deactivate a User
 
-**Access:** No
+**Access:** Yes
 
-The deactivate button is visible to the admin in the UI, but the backend rejects the request.
-
-The API returns:
-
-```text
-403 Forbidden
-```
-
-Only `super_admin` is allowed to deactivate a user.
+The admin is the only role permitted to deactivate a user; the backend enforces this via `require_roles(ADMIN)` on the deactivate endpoint.
 
 ---
 
@@ -69,21 +50,19 @@ Only `super_admin` is allowed to deactivate a user.
 
 ```mermaid
 flowchart TD
-    A[Login] --> B["/dashboard (all clinics)"]
+    A[Login at /login/admin] --> B["/dashboard/admin (all clinics)"]
     B --> C["New clinic → onboarding wizard"]
     B --> D["Users → /admin/users"]
-    D --> E["Provision / edit role"]
-    D -.->|"Deactivate attempt"| F["403 Forbidden (backend)"]
+    D --> E["Provision / edit role / deactivate"]
 ```
 
 The flow allows the admin to:
 
-1. Log in to the application.
-2. Access `/dashboard` with visibility across all clinics.
+1. Log in via `/login` or `/login/admin` (same shared login component; `/login/superadmin` is a vanity alias for the same flow).
+2. Land on `/dashboard/admin` with visibility across all clinics.
 3. Create a new clinic and enter the onboarding wizard.
 4. Navigate to Users at `/admin/users`.
-5. Provision users or edit user roles.
-6. Attempting to deactivate a user results in a `403 Forbidden` response from the backend.
+5. Provision users, edit user roles, or deactivate a user.
 
 ---
 
@@ -132,8 +111,7 @@ Manage internal users.
 
 - Provision users
 - Change user roles
-
-User deactivation is blocked server-side for the `admin` role.
+- Deactivate users
 
 ---
 
@@ -155,9 +133,7 @@ GET
 
 **Purpose:**
 
-Returns the list of all clinics.
-
-For the `admin` role, this API is **not clinic-scoped**.
+Returns the list of all clinics. For the `admin` role, this API is **not clinic-scoped**.
 
 ---
 
@@ -225,6 +201,26 @@ Updates user information, including:
 
 ---
 
+### Deactivate User
+
+**Method:**
+
+```text
+POST
+```
+
+**Endpoint:**
+
+```text
+/users/:id/deactivate
+```
+
+**Purpose:**
+
+Deactivates a user. Permitted only for the `admin` role.
+
+---
+
 ## Full API References
 
 For the complete API endpoint documentation, refer to:
@@ -236,31 +232,9 @@ For the complete API endpoint documentation, refer to:
 
 ## 6. Flow Summary
 
-Functionally, the `admin` role is identical to `super_admin` in the UI.
-
-The frontend does **not** hide the deactivate button for the `admin` role.
-
-Instead, the application relies entirely on the backend authorization check:
-
-```text
-require_roles(SUPER_ADMIN)
-```
-
-When an admin attempts to deactivate a user, the backend authorization check rejects the request and returns:
-
-```text
-403 Forbidden
-```
-
-Therefore:
-
 - `admin` has full UI visibility across all clinics.
 - `admin` can create new clinics.
 - `admin` can access the onboarding wizard for any clinic.
 - `admin` can access `/admin/users`.
-- `admin` can provision users.
-- `admin` can edit user roles.
-- `admin` cannot deactivate users.
-- The deactivate button remains visible in the frontend.
-- The backend enforces the restriction using `require_roles(SUPER_ADMIN)`.
-- The backend returns `403 Forbidden` when an admin attempts to deactivate a user.
+- `admin` can provision users, edit user roles, and deactivate users.
+- The backend enforces admin-only routes using `require_roles(ADMIN)`.

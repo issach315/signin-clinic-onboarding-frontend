@@ -28,7 +28,6 @@ For role and access details, see:
 
 However, the **New clinic** link on the Dashboard is shown only to:
 
-- `super_admin`
 - `admin`
 
 ---

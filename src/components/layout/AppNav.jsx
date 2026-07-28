@@ -19,7 +19,7 @@ export function AppNav() {
         <Link to="/dashboard" className={linkClass("/dashboard")}>
           Dashboard
         </Link>
-        {hasRole("super_admin", "admin") && (
+        {hasRole("admin") && (
           <Link to="/admin/users" className={linkClass("/admin/users")}>
             Users
           </Link>
