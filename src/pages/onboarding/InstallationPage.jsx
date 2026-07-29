@@ -109,8 +109,8 @@ export default function InstallationPage() {
       .unwrap()
       .then((updated) => {
         const photo = updated.photos.find((p) => p.shot_key === shotKey);
-        if (photo?.similarity_score != null) {
-          toast.success(`${shortName} verified — ${Math.round(photo.similarity_score)}% match.`);
+        if (photo?.object_verified) {
+          toast.success(`${shortName} uploaded successfully.`);
         }
       })
       .catch((err) => toast.error(err.message))
@@ -202,7 +202,6 @@ export default function InstallationPage() {
         <input
           type="file"
           accept="image/*"
-          capture="environment"
           ref={fileInputRef}
           className="hidden"
           onChange={onFileChosen}
@@ -210,7 +209,6 @@ export default function InstallationPage() {
         <input
           type="file"
           accept="image/*"
-          capture="environment"
           ref={groupFileInputRef}
           className="hidden"
           onChange={onGroupFileChosen}
