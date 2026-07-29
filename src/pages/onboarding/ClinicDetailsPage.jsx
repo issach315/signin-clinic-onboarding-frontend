@@ -253,7 +253,7 @@ export default function ClinicDetailsPage() {
         </div>
       )}
       <PageHeader
-        title="Clinic onboarding"
+        title="Signn onboarding"
         subtitle="Four steps: clinic details, staff logins, go live, installation. Takes about two minutes to here."
       />
       <StepIndicator current={1} />
