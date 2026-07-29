@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import SetupProgress from "../../components/common/SetupProgress";
@@ -50,6 +50,13 @@ export default function StaffLoginsPage() {
   const toast = useToast();
   const [copied, setCopied] = useState(false);
   const [goLivePromise, setGoLivePromise] = useState(null);
+  // Name is saved on blur (see patchField), which is async — clicking "Go
+  // live" right after typing a name fires before the RTK Query cache has
+  // the new value, so the roster snapshot below can still look empty even
+  // though the name was just typed. Track the in-flight save here so
+  // handleGoLive can await it and check its actual result instead of the
+  // stale cache.
+  const pendingNameSaveRef = useRef(null);
 
   const { data: clinic, isLoading: clinicLoading } =
     useGetClinicQuery(clinicId);
@@ -101,11 +108,25 @@ export default function StaffLoginsPage() {
   };
 
   const patchField = (staffId, field, value) => {
-    updateStaffRow({ clinicId, staffId, payload: { [field]: value } });
+    const promise = updateStaffRow({ clinicId, staffId, payload: { [field]: value } }).unwrap();
+    if (field === "name") {
+      pendingNameSaveRef.current = promise;
+    }
+    promise.catch(() => {});
   };
 
-  const handleGoLive = () => {
-    const hasNamedStaff = roster.some((s) => s.name && s.name.trim());
+  const handleGoLive = async () => {
+    let effectiveRoster = roster;
+    if (pendingNameSaveRef.current) {
+      try {
+        const updatedRow = await pendingNameSaveRef.current;
+        effectiveRoster = roster.map((s) => (s.id === updatedRow.id ? updatedRow : s));
+      } catch {
+        // Save failed — fall through to the roster we already have; a
+        // genuinely empty roster is still caught below (or by the backend).
+      }
+    }
+    const hasNamedStaff = effectiveRoster.some((s) => s.name && s.name.trim());
     if (!hasNamedStaff) {
       toast.error("Please add at least one staff member.");
       return;
