@@ -394,10 +394,10 @@
     @apply flex-1 cursor-pointer;
   }
   .ckname {
-    @apply text-sm font-semibold leading-relaxed transition-colors duration-200;
+    @apply text-sm font-medium leading-relaxed text-ink-3 transition-colors duration-200;
   }
   .ck.on .ckname {
-    @apply text-ink-3 line-through;
+    @apply text-ink font-bold;
   }
   .ckdet {
     @apply text-xs text-ink-3 mt-1 leading-relaxed;

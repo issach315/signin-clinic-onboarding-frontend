@@ -13,7 +13,7 @@ export function AppNav() {
     <div className="flex items-center justify-between mb-5">
       <div className="head !mb-0">
         <div className="logo">SGN</div>
-        <h1 className="h1">Clinic onboarding</h1>
+        <h1 className="h1">Signn onboarding</h1>
       </div>
       <nav className="flex items-center gap-5">
         <Link to="/dashboard" className={linkClass("/dashboard")}>
