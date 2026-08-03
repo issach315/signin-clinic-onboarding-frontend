@@ -1,4 +1,4 @@
-const STEPS = ["Clinic details", "Staff logins", "Go live", "Installation"];
+const STEPS = ["Facility details", "Staff logins", "Go live", "Installation"];
 
 export function StepIndicator({ current }) {
   return (

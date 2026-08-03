@@ -28,6 +28,7 @@ export const clinicDetailsSchema = z
       nurses: z.coerce.number().int().min(0),
       admin: z.coerce.number().int().min(0),
       support: z.coerce.number().int().min(0),
+      drivers: z.coerce.number().int().min(0),
     }),
     contact: z.object({
       name: z.string().trim().min(2, "Required"),
@@ -37,7 +38,8 @@ export const clinicDetailsSchema = z
     }),
   })
   .superRefine((data, ctx) => {
-    const roleSum = data.roles.doctors + data.roles.nurses + data.roles.admin + data.roles.support;
+    const roleSum =
+      data.roles.doctors + data.roles.nurses + data.roles.admin + data.roles.support + data.roles.drivers;
     if (roleSum !== data.staff_total) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
