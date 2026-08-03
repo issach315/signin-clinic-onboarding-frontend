@@ -152,6 +152,86 @@
     @apply text-xs text-ink-3 mt-0.5;
   }
 
+  /* ---- facility type select (categorized, collapsible) ---- */
+  .fsel-wrap {
+    @apply relative;
+  }
+  .fsel {
+    @apply w-full h-11 px-3.5 text-[15px] text-ink bg-surface border border-border rounded-[9px] outline-none flex items-center justify-between gap-2 cursor-pointer text-left;
+  }
+  .fsel:focus,
+  .fsel[aria-expanded="true"] {
+    @apply border-blue;
+    box-shadow: 0 0 0 3px rgba(46, 116, 181, 0.14);
+  }
+  .fsel.bad {
+    @apply border-red;
+  }
+  .fsel-val {
+    @apply flex items-center gap-2 truncate;
+  }
+  .fsel-val i {
+    @apply text-ink-3 text-[17px] flex-shrink-0;
+  }
+  .fsel-chev {
+    @apply text-ink-3 text-[15px] flex-shrink-0 transition-transform duration-200;
+  }
+  .fsel-chev.open {
+    @apply rotate-180;
+  }
+  .fsel-panel {
+    @apply absolute left-0 right-0 mt-1.5 bg-surface border border-border rounded-[10px] shadow-dropdown z-[1100] overflow-hidden flex flex-col;
+    max-height: min(420px, 70vh);
+  }
+  .fsel-search {
+    @apply relative flex-shrink-0 border-b border-surface-1 p-2;
+  }
+  .fsel-search i {
+    @apply absolute left-[22px] top-1/2 -translate-y-1/2 text-ink-3 text-[15px];
+  }
+  .fsel-search input {
+    @apply w-full h-9 pl-9 pr-3 text-sm bg-surface-1 border border-transparent rounded-[8px] outline-none;
+  }
+  .fsel-search input:focus {
+    @apply border-blue bg-surface;
+  }
+  .fsel-groups {
+    @apply overflow-y-auto;
+  }
+  .fsel-empty {
+    @apply px-3.5 py-6 text-center text-xs text-ink-3;
+  }
+  .fsel-group {
+    @apply border-b border-surface-1 last:border-b-0;
+  }
+  .fsel-ghead {
+    @apply w-full flex items-center justify-between px-3.5 py-3 text-sm font-bold text-ink cursor-pointer bg-surface hover:bg-surface-1;
+  }
+  .fsel-gleft {
+    @apply flex items-center gap-2;
+  }
+  .fsel-gleft i {
+    @apply text-navy text-[16px];
+  }
+  .fsel-gright {
+    @apply flex items-center gap-2;
+  }
+  .fsel-gcount {
+    @apply text-[11px] font-bold text-ink-3 bg-surface-1 rounded-full px-2 py-0.5 min-w-[24px] text-center;
+  }
+  .fsel-gbody {
+    @apply bg-surface-1/40;
+  }
+  .fsel-item {
+    @apply flex items-center justify-between gap-2 pl-11 pr-3.5 py-2.5 text-[13px] text-ink-2 cursor-pointer border-t border-surface first:border-t-0 hover:bg-surface hover:text-ink;
+  }
+  .fsel-item.on {
+    @apply bg-blue/10 text-navy font-semibold;
+  }
+  .fsel-item i {
+    @apply text-blue text-[15px];
+  }
+
   .map-box {
     @apply h-[230px] rounded-[10px] border border-border bg-surface-1 flex items-center justify-center text-ink-3 text-[13px] text-center p-4 mt-2.5 overflow-hidden;
   }
@@ -411,10 +491,10 @@
 
   /* ---- setup progress (go-live loading screen) ---- */
   .setup-step {
-    @apply flex items-center gap-3 py-3 px-1 border-b border-surface-1 last:border-b-0;
+    @apply flex items-center gap-3 py-5 px-1 border-b border-surface-1 last:border-b-0;
   }
   .setup-dot {
-    @apply w-2.5 h-2.5 rounded-full bg-surface-1 border-2 border-border flex-shrink-0 transition-colors duration-200;
+    @apply w-4 h-4 rounded-full bg-surface-1 border-2 border-border flex-shrink-0 transition-colors duration-200;
   }
   .setup-dot.done {
     @apply bg-green border-green;

@@ -9,8 +9,8 @@ export default function AdminLogin() {
       portal="admin"
       badgeText="SGN"
       eyebrow="Admin sign-in"
-      heading="Clinic onboarding"
-      subtitle="Sign in with your admin Google account to manage clinics, staff readiness, installations, and user access across the platform."
+      heading="SIGNN Onboarding"
+      subtitle="Sign in with your admin Google account to manage clinics, diagnostic centers, and hospitals, staff readiness, installations, and user access across the platform."
     />
   );
 }

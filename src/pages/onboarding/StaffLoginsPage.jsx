@@ -48,7 +48,6 @@ export default function StaffLoginsPage() {
   const { clinicId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [copied, setCopied] = useState(false);
   const [goLivePromise, setGoLivePromise] = useState(null);
   // Name is saved on blur (see patchField), which is async — clicking "Go
   // live" right after typing a name fires before the RTK Query cache has
@@ -87,6 +86,7 @@ export default function StaffLoginsPage() {
   if (goLivePromise) {
     return (
       <SetupProgress
+        facilityName={clinic.name}
         subtitle={`${clinic.short_code} · ${clinic.staff_total} staff · about ten seconds`}
         promise={goLivePromise}
         onComplete={handleGoLiveComplete}
@@ -99,16 +99,12 @@ export default function StaffLoginsPage() {
   const pct = clinic.staff_total
     ? Math.round((roster.length / clinic.staff_total) * 100)
     : 0;
-  const liveUrl = `signn.live/c/${clinic.short_code}`;
-
-  const copyUrl = () => {
-    navigator.clipboard.writeText(`https://${liveUrl}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
   const patchField = (staffId, field, value) => {
-    const promise = updateStaffRow({ clinicId, staffId, payload: { [field]: value } }).unwrap();
+    const promise = updateStaffRow({
+      clinicId,
+      staffId,
+      payload: { [field]: value },
+    }).unwrap();
     if (field === "name") {
       pendingNameSaveRef.current = promise;
     }
@@ -120,7 +116,9 @@ export default function StaffLoginsPage() {
     if (pendingNameSaveRef.current) {
       try {
         const updatedRow = await pendingNameSaveRef.current;
-        effectiveRoster = roster.map((s) => (s.id === updatedRow.id ? updatedRow : s));
+        effectiveRoster = roster.map((s) =>
+          s.id === updatedRow.id ? updatedRow : s,
+        );
       } catch {
         // Save failed — fall through to the roster we already have; a
         // genuinely empty roster is still caught below (or by the backend).
@@ -143,36 +141,15 @@ export default function StaffLoginsPage() {
       <StepIndicator current={2} />
 
       <div className="urlcard">
-        <div className="ctitle !text-[#93b4dd] !mb-3">
-          <i className="ti ti-link" /> Live clinic URL
-        </div>
-        <div className="urlbox">
-          <span className="urlbox-text">{liveUrl}</span>
-          <button
-            type="button"
-            className="urlbox-btn"
-            onClick={copyUrl}
-            aria-label="Copy URL"
-          >
-            <i className={`ti ti-${copied ? "check" : "copy"}`} />
-          </button>
-        </div>
-        <p className="urlhint">
-          Staff scan the QR poster or open this link. No app install. Dashboard
-          for this clinic lives at the same URL with the MD login.
-        </p>
-        <div className="urlrow">
+        <div className="flex justify-between w-full">
           <div>
             <div className="ul-label">Clinic ID</div>
             <div className="uv">{clinic.clinic_code}</div>
           </div>
+
           <div>
             <div className="ul-label">Short code</div>
             <div className="uv">{clinic.short_code}</div>
-          </div>
-          <div>
-            <div className="ul-label">Geofence</div>
-            <div className="uv">{clinic.geofence_radius_m} m</div>
           </div>
         </div>
       </div>
@@ -327,7 +304,7 @@ export default function StaffLoginsPage() {
       <div className="est">
         <h3>Enrolment status</h3>
         <div className="eline">
-          <span>Staff added to roster</span>
+          <span>Staff id's created</span>
           <span>{roster.length}</span>
         </div>
         <div className="eline">
@@ -339,7 +316,7 @@ export default function StaffLoginsPage() {
           <span>{roster.length - enrolled}</span>
         </div>
         <div className="eline etot">
-          <span>Roster complete</span>
+          <span>Id's created</span>
           <span>{pct}%</span>
         </div>
       </div>
@@ -349,7 +326,7 @@ export default function StaffLoginsPage() {
           Back
         </GhostButton>
         <PrimaryButton type="button" onClick={handleGoLive}>
-          Create logins and go live
+          Continue
         </PrimaryButton>
       </div>
       <p className="foot">

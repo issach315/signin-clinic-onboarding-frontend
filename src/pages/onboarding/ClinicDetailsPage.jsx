@@ -7,6 +7,8 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { StepIndicator } from "../../components/layout/StepIndicator";
 import LocationMap from "../../components/map/LocationMap";
 import { GhostButton, PrimaryButton } from "../../components/ui/Button";
+import { FacilityTypeSelect } from "../../components/ui/FacilityTypeSelect";
+import { toBackendFacilityType } from "../../data/facilityTypes";
 import { useAuth } from "../../hooks/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useToast } from "../../hooks/useToast";
@@ -20,23 +22,6 @@ import { useSearchLocationsQuery } from "../../store/apis/locationsApi";
 import { clearDraft, loadDraft, saveDraft } from "../../store/onboardingDraft";
 import { clinicDetailsSchema } from "../../utils/validation";
 
-const FACILITY_TYPES = [
-  { value: "single_doctor_clinic", label: "Single-doctor clinic" },
-  { value: "multispeciality_clinic", label: "Multispeciality clinic" },
-  { value: "dental_clinic", label: "Dental clinic" },
-  { value: "diagnostic_centre", label: "Diagnostic centre" },
-  { value: "daycare_nursing_home", label: "Day-care / nursing home" },
-  { value: "hospital_lt_50_beds", label: "Hospital (<50 beds)" },
-  { value: "hospital_50_plus_beds", label: "Hospital (50+ beds)" },
-];
-
-const RADIUS_OPTIONS = [
-  { value: 50, label: "50 m — single floor / small clinic" },
-  { value: 100, label: "100 m — standard clinic building" },
-  { value: 200, label: "200 m — campus with parking" },
-  { value: 500, label: "500 m — multi-block hospital" },
-];
-
 const SHIFT_OPTIONS = [
   { value: 1, label: "1 shift" },
   { value: 2, label: "2 shifts" },
@@ -49,12 +34,13 @@ const ROLE_ROWS = [
   { key: "nurses", label: "Nurses / technicians" },
   { key: "admin", label: "Reception / admin" },
   { key: "support", label: "Housekeeping / security" },
+  { key: "drivers", label: "Drivers" },
 ];
 
 const DEFAULT_VALUES = {
   name: "",
   short_code: "",
-  facility_type: "multispeciality_clinic",
+  facility_type: "multi_specialty_clinic",
   location: {
     place_name: "",
     address: "",
@@ -64,7 +50,7 @@ const DEFAULT_VALUES = {
   },
   staff_total: 0,
   shifts_per_day: 1,
-  roles: { doctors: 0, nurses: 0, admin: 0, support: 0 },
+  roles: { doctors: 0, nurses: 0, admin: 0, support: 0, drivers: 0 },
   contact: { name: "", role: "Owner / MD", phone: "", email: "" },
 };
 
@@ -95,7 +81,7 @@ export default function ClinicDetailsPage() {
 
   const name = watch("name");
   const shortCode = watch("short_code");
-  const staffTotal = watch("staff_total") || 0;
+  const staffTotal = Number(watch("staff_total")) || 0;
   const roles = watch("roles");
   const placeName = watch("location.place_name");
   const phoneValue = watch("contact.phone") || "";
@@ -157,9 +143,21 @@ export default function ClinicDetailsPage() {
 
   const onSubmit = async (values) => {
     try {
-      const clinic = await createClinic(values).unwrap();
+      const payload = {
+        ...values,
+        facility_type: toBackendFacilityType(values.facility_type),
+        // Backend roles only has doctors/nurses/admin/support columns — no
+        // dedicated drivers bucket, so fold it into support (non-clinical
+        // staff) rather than dropping the count on the floor.
+        roles: {
+          doctors: values.roles.doctors,
+          nurses: values.roles.nurses,
+          admin: values.roles.admin,
+          support: values.roles.support + values.roles.drivers,
+        },
+      };
+      const clinic = await createClinic(payload).unwrap();
       clearDraft();
-      toast.success(`${clinic.name} created — staff roster seeded.`);
       navigate(`/onboarding/${clinic.id}/staff`);
     } catch (err) {
       toast.error(err.message);
@@ -253,8 +251,8 @@ export default function ClinicDetailsPage() {
         </div>
       )}
       <PageHeader
-        title="Signn onboarding"
-        subtitle="Four steps: clinic details, staff logins, go live, installation. Takes about two minutes to here."
+        title="SIGNN Onboarding"
+        subtitle="Four steps: Facility details, staff logins, go live, installation. Takes about two minutes to here."
       />
       <StepIndicator current={1} />
 
@@ -291,7 +289,7 @@ export default function ClinicDetailsPage() {
 
           <div className="field">
             <label className="label" htmlFor="cname">
-              Clinic name <span className="req">*</span>
+              Facility name <span className="req">*</span>
             </label>
             <input
               id="cname"
@@ -320,7 +318,7 @@ export default function ClinicDetailsPage() {
               })}
             />
             <div className="hint">
-              Auto-suggested from the clinic name — edit if you want something
+              Auto-suggested from the Facility name — edit if you want something
               else. This prefixes every staff readiness ID, e.g.{" "}
               <b>{(shortCode || "SUNRISE") + "-01"}</b>. Letters and numbers
               only, max 10.
@@ -332,19 +330,23 @@ export default function ClinicDetailsPage() {
 
           <div className="field">
             <label className="label" htmlFor="ctype">
-              Clinic / Hospital
+              Facilities
             </label>
-            <select
-              id="ctype"
-              className="select"
-              {...register("facility_type")}
-            >
-              {FACILITY_TYPES.map((f) => (
-                <option key={f.value} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={control}
+              name="facility_type"
+              render={({ field }) => (
+                <FacilityTypeSelect
+                  id="ctype"
+                  value={field.value}
+                  onChange={field.onChange}
+                  hasError={!!errors.facility_type}
+                />
+              )}
+            />
+            <div className="hint">
+              Pick the closest match under Hospitals, Clinics, or Diagnostics.
+            </div>
           </div>
         </div>
 
@@ -445,28 +447,9 @@ export default function ClinicDetailsPage() {
               <div className="hint">
                 Click anywhere on the map to drop the pin, or drag it once
                 placed — free OpenStreetMap tiles, no account needed. The shaded
-                circle is the geofence radius set below.
+                circle marks the geofence used for the Presence signal.
               </div>
             </div>
-          </div>
-
-          <div className="field">
-            <label className="label" htmlFor="radius">
-              Geofence radius
-            </label>
-            <Controller
-              control={control}
-              name="location.geofence_radius_m"
-              render={({ field }) => (
-                <select id="radius" className="select" {...field}>
-                  {RADIUS_OPTIONS.map((r) => (
-                    <option key={r.value} value={r.value}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
-              )}
-            />
           </div>
         </div>
 
@@ -477,7 +460,7 @@ export default function ClinicDetailsPage() {
 
           <div className="field">
             <label className="label" htmlFor="staff">
-              Total staff on roster <span className="req">*</span>
+              Total staff <span className="req">*</span>
             </label>
             <div className="stepper">
               <button
@@ -510,8 +493,8 @@ export default function ClinicDetailsPage() {
               </button>
             </div>
             <div className="hint">
-              Everyone who scans in — doctors, nurses, reception, housekeeping,
-              security.
+              Everyone who scans in — Doctors, Nurses, Reception, Housekeeping,
+              Security ...etc
             </div>
             {errors.staff_total && (
               <div className="err show">{errors.staff_total.message}</div>
@@ -622,6 +605,12 @@ export default function ClinicDetailsPage() {
                 className={`input ${phoneError ? "bad" : ""}`}
                 placeholder="98765 43210"
                 {...register("contact.phone")}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  const formatted =
+                    digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
+                  setValue("contact.phone", formatted, { shouldValidate: true });
+                }}
               />
               {phoneError && <div className="err show">{phoneError}</div>}
             </div>
@@ -655,7 +644,7 @@ export default function ClinicDetailsPage() {
             type="submit"
             disabled={isSubmitting || isCreating || !canContinue}
           >
-            {isCreating ? "Creating…" : "Continue to staff logins"}
+            {isCreating ? "Creating…" : "Continue"}
           </PrimaryButton>
         </div>
 

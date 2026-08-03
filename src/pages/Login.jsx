@@ -8,8 +8,8 @@ export default function Login() {
     <LoginForm
       portal="common"
       badgeText="SGN"
-      heading="Clinic onboarding"
-      subtitle="Sign in with your SIGNN Google account to onboard clinics, manage staff readiness, and track installations."
+      heading="SIGNN Onboarding"
+      subtitle="Sign in with your SIGNN Google account to onboard clinics, diagnostic centers, and hospitals, manage staff readiness, and track installations."
     />
   );
 }
